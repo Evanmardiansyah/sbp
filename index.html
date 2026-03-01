@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Bot Pro - WhatsApp Auto-Pilot Store System</title>
+    <meta name="description" content="Ubah WhatsApp Anda jadi toko auto-pilot 24 jam. Sistem kasir otomatis dengan payment, delivery, dan AI customer service.">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(99, 102, 241, 0.3)' },
+                            '100%': { boxShadow: '0 0 40px rgba(99, 102, 241, 0.6), 0 0 60px rgba(99, 102, 241, 0.4)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366f1;
+        }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        
+        /* Gradient text */
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Glow effect for pricing */
+        .glow-card {
+            position: relative;
+        }
+        .glow-card::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899, #6366f1);
+            border-radius: 1rem;
+            z-index: -1;
+            animation: glow-rotate 4s linear infinite;
+            background-size: 300% 300%;
+        }
+        @keyframes glow-rotate {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Grid pattern background */
+        .grid-pattern {
+            background-image: 
+                linear-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99, 102, 241, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        
+        /* Noise texture */
+        .noise {
+            position: relative;
+        }
+        .noise::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.02;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+    
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="glass border-b border-slate-800/50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16 lg:h-20">
+                    <!-- Logo -->
+                    <a href="#" class="flex items-center gap-2 group">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-robot text-white text-lg"></i>
+                        </div>
+                        <span class="text-xl font-bold text-white">SalesBot<span class="text-brand-400">Pro</span></span>
+                    </a>
+                    
+                    <!-- Desktop Menu -->
+                    <div class="hidden md:flex items-center gap-8">
+                        <a href="#fitur" class="text-slate-300 hover:text-white transition-colors text-sm font-medium">Fitur</a>
+                        <a href="#testimoni" class="text-slate-300 hover:text-white transition-colors text-sm font-medium">Testimoni</a>
+                        <a href="#harga" class="text-slate-300 hover:text-white transition-colors text-sm font-medium">Harga</a>
+                    </div>
+                    
+                    <!-- CTA Button -->
+                    <div class="hidden md:block">
+                        <a href="https://wa.me/6289679359605?text=Halo%20Admin%2C%20saya%20ingin%20pesan%20Sales%20Bot%20Pro" 
+                           target="_blank"
+                           class="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold rounded-lg transition-all hover:shadow-lg hover:shadow-brand-500/25">
+                            <i class="fa-brands fa-whatsapp"></i>
+                            Pesan Sekarang
+                        </a>
+                    </div>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-300 hover:text-white">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden glass border-b border-slate-800/50">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#fitur" class="block px-4 py-2 text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Fitur</a>
+                <a href="#testimoni" class="block px-4 py-2 text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Testimoni</a>
+                <a href="#harga" class="block px-4 py-2 text-slate-300 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Harga</a>
+                <a href="https://wa.me/6289679359605?text=Halo%20Admin%2C%20saya%20ingin%20pesan%20Sales%20Bot%20Pro" 
+                   target="_blank"
+                   class="block px-4 py-2 bg-brand-600 text-white rounded-lg font-semibold text-center">
+                    <i class="fa-brands fa-whatsapp mr-2"></i>Pesan Sekarang
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <!-- Background Effects -->
+        <div class="absolute inset-0 grid-pattern"></div>
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-brand-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl"></div>
+        
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <!-- Content -->
+                <div class="text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 bg-brand-500/10 border border-brand-500/20 rounded-full mb-6">
+                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                        <span class="text-brand-300 text-sm font-medium">Versi 2.0 Telah Rilis</span>
+                    </div>
+                    
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                        Tinggalkan Cara <span class="gradient-text">Manual!</span><br>
+                        Ubah WhatsApp Anda Jadi <span class="text-brand-400">Toko Auto-Pilot</span> 24 Jam Penuh!
+                    </h1>
+                    
+                    <p class="text-lg sm:text-xl text-slate-400 mb-8 max-w-2xl mx-auto lg:mx-0">
+                        Capek balas chat manual? Sales Bot Pro adalah sistem kasir WhatsApp berbasis Node.js yang bekerja otomatis 24/7. Dari pembayaran, pengiriman, sampai layanan pelanggan — semua serahkan pada bot!
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                        <a href="https://wa.me/6289679359605?text=Halo%20Admin%2C%20saya%20ingin%20pesan%20Sales%20Bot%20Pro" 
+                           target="_blank"
+                           class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-xl transition-all hover:shadow-xl hover:shadow-brand-500/25 hover:-translate-y-1">
+                            <i class="fa-brands fa-whatsapp text-xl"></i>
+                            Pesan Sekarang
+                        </a>
+                        <a href="#fitur" 
+                           class="inline-flex items-center justify-center gap-2 px-8 py-4 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl transition-all border border-slate-700 hover:border-slate-600">
+                            <i class="fa-solid fa-arrow-down"></i>
+                            Pelajari Fitur
+                        </a>
+                    </div>
+                    
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-6 mt-12 pt-8 border-t border-slate-800">
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-bold text-white">500+</div>
+                            <div class="text-sm text-slate-500">Pengguna Aktif</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-bold text-white">50K+</div>
+                            <div class="text-sm text-slate-500">Transaksi/Bulan</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-bold text-white">99.9%</div>
+                            <div class="text-sm text-slate-500">Uptime</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hero Image -->
+                <div class="relative">
+                    <div class="relative z-10 animate-float">
+                        <div class="relative bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-2 border border-slate-700 shadow-2xl">
+                            <img src="dashboard.png" alt="Sales Bot Pro Dashboard" class="rounded-xl w-full">
+                            
+                            <!-- Floating badges -->
+                            <div class="absolute -top-4 -right-4 bg-green-500 text-white px-4 py-2 rounded-full text-sm font-semibold shadow-lg flex items-center gap-2">
+                                <i class="fa-solid fa-check-circle"></i>
+                                ONLINE
+                            </div>
+                            
+                            <div class="absolute -bottom-4 -left-4 bg-brand-600 text-white px-4 py-2 rounded-full text-sm font-semibold shadow-lg">
+                                <i class="fa-solid fa-bolt mr-1"></i>
+                                Auto-Pilot
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Decorative elements -->
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-r from-brand-500/20 to-purple-500/20 rounded-full blur-3xl -z-10"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Masalah & Solusi Section -->
+    <section class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">Masalah yang Sering <span class="gradient-text">Dihadapi</span></h2>
+                <p class="text-slate-400 text-lg max-w-2xl mx-auto">Kami memahami frustrasi penjual online. Inilah masalah yang kami selesaikan:</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Problems -->
+                <div class="space-y-4">
+                    <h3 class="text-xl font-semibold text-slate-300 mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-red-400"></i>
+                        Masalah Penjual Online
+                    </h3>
+                    
+                    <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-5 flex items-start gap-4">
+                        <div class="w-10 h-10 bg-red-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-clock text-red-400"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-200 mb-1">Capek Cek Mutasi Rekening</h4>
+                            <p class="text-slate-400 text-sm">Harus terus-menerus cek rekening untuk konfirmasi pembayaran customer</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-5 flex items-start gap-4">
+                        <div class="w-10 h-10 bg-red-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-paper-plane text-red-400"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-200 mb-1">Ribet Kirim Produk Digital</h4>
+                            <p class="text-slate-400 text-sm">Kirim akun/email/password manual setiap ada order</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-5 flex items-start gap-4">
+                        <div class="w-10 h-10 bg-red-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-moon text-red-400"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-200 mb-1">Tidak Bisa Tidur Nyenyak</h4>
+                            <p class="text-slate-400 text-sm">Order masuk tengah malam harus direspon manual</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-5 flex items-start gap-4">
+                        <div class="w-10 h-10 bg-red-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-reply text-red-400"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-200 mb-1">Chat Menumpuk</h4>
+                            <p class="text-slate-400 text-sm">Ratusan pertanyaan serupa dari customer berbeda</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Solutions -->
+                <div class="space-y-4">
+                    <h3 class="text-xl font-semibold text-slate-300 mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-check-circle text-green-400"></i>
+                        Solusi Sales Bot Pro
+                    </h3>
+                    
+                    <div class="bg-gradient-to-br from-brand-900/30 to-brand-800/10 border border-brand-500/30 rounded-xl p-5 flex items-start gap-4">
+                        <div class="w-10 h-10 bg-brand-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-credit-card text-brand-400"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-white mb-1">Auto-Payment Midtrans</h4>
+                            <p class="text-slate-400 text-sm">QRIS, Virtual Account, E-Wallet otomatis terdeteksi dan terkonfirmasi</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-brand-900/30 to-brand-800/10 border border-brand-500/30 rounded-xl p-5 flex items-start gap-4">
+                        <div class="w-10 h-10 bg-brand-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-rocket text-brand-400"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-white mb-1">Auto-Delivery Digital</h4>
+                            <p class="text-slate-400 text-sm">Produk digital dikirim otomatis dalam hitungan detik setelah pembayaran</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-brand-900/30 to-brand-800/10 border border-brand-500/30 rounded-xl p-5 flex items-start gap-4">
+                        <div class="w-10 h-10 bg-brand-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-robot text-brand-400"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-white mb-1">Bot Kerja 24/7</h4>
+                            <p class="text-slate-400 text-sm">Tidur nyenyak sementara bot melayani customer non-stop</p>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-br from-brand-900/30 to-brand-800/10 border border-brand-500/30 rounded-xl p-5 flex items-start gap-4">
+                        <div class="w-10 h-10 bg-brand-500/20 rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-brain text-brand-400"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-white mb-1">AI Customer Service</h4>
+                            <p class="text-slate-400 text-sm">Powered by Groq AI, menjawab pertanyaan customer secara cerdas</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fitur Unggulan Section -->
+    <section id="fitur" class="py-20 relative">
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950 via-slate-900/50 to-slate-950"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <div class="inline-flex items-center gap-2 px-4 py-2 bg-brand-500/10 border border-brand-500/20 rounded-full mb-6">
+                    <i class="fa-solid fa-star text-brand-400"></i>
+                    <span class="text-brand-300 text-sm font-medium">Fitur Lengkap</span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">Fitur <span class="gradient-text">Unggulan</span></h2>
+                <p class="text-slate-400 text-lg max-w-2xl mx-auto">Semua yang Anda butuhkan untuk otomatisasi bisnis WhatsApp dalam satu sistem</p>
+            </div>
+            
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="group bg-slate-900/50 border border-slate-800 hover:border-brand-500/50 rounded-2xl p-6 transition-all hover:-translate-y-2 hover:shadow-xl hover:shadow-brand-500/10">
+                    <div class="w-14 h-14 bg-gradient-to-br from-brand-500 to-brand-700 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-credit-card text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">Auto-Payment Midtrans</h3>
+                    <p class="text-slate-400">Integrasi lengkap dengan Midtrans. QRIS, Virtual Account, E-Wallet otomatis terdeteksi dan terkonfirmasi tanpa perlu cek mutasi.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="group bg-slate-900/50 border border-slate-800 hover:border-brand-500/50 rounded-2xl p-6 transition-all hover:-translate-y-2 hover:shadow-xl hover:shadow-brand-500/10">
+                    <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-green-700 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-paper-plane text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">Auto-Delivery Digital</h3>
+                    <p class="text-slate-400">Kirim produk digital (akun, email, password, link) otomatis dalam hitungan detik setelah pembayaran terkonfirmasi.</p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="group bg-slate-900/50 border border-slate-800 hover:border-brand-500/50 rounded-2xl p-6 transition-all hover:-translate-y-2 hover:shadow-xl hover:shadow-brand-500/10">
+                    <div class="w-14 h-14 bg-gradient-to-br from-purple-500 to-purple-700 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-brain text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">AI Customer Service</h3>
+                    <p class="text-slate-400">Powered by Groq AI dengan model Llama 3.1. Jawab pertanyaan customer secara cerdas dan natural 24/7.</p>
+                </div>
+                
+                <!-- Feature 4 -->
+                <div class="group bg-slate-900/50 border border-slate-800 hover:border-brand-500/50 rounded-2xl p-6 transition-all hover:-translate-y-2 hover:shadow-xl hover:shadow-brand-500/10">
+                    <div class="w-14 h-14 bg-gradient-to-br from-orange-500 to-orange-700 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-chart-line text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">Web Dashboard & Monitor</h3>
+                    <p class="text-slate-400">Dashboard lengkap dengan live monitoring: RAM, CPU, WiFi, IP Address, dan status koneksi WhatsApp real-time.</p>
+                </div>
+                
+                <!-- Feature 5 -->
+                <div class="group bg-slate-900/50 border border-slate-800 hover:border-brand-500/50 rounded-2xl p-6 transition-all hover:-translate-y-2 hover:shadow-xl hover:shadow-brand-500/10">
+                    <div class="w-14 h-14 bg-gradient-to-br from-pink-500 to-pink-700 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-bullhorn text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">WA Broadcast Promo</h3>
+                    <p class="text-slate-400">Kirim pesan promo ke semua kontak dengan satu klik. Fitur blast message untuk marketing otomatis.</p>
+                </div>
+                
+                <!-- Feature 6 -->
+                <div class="group bg-slate-900/50 border border-slate-800 hover:border-brand-500/50 rounded-2xl p-6 transition-all hover:-translate-y-2 hover:shadow-xl hover:shadow-brand-500/10">
+                    <div class="w-14 h-14 bg-gradient-to-br from-red-500 to-red-700 rounded-xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-clock-rotate-left text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-white mb-3">Auto-Cancel Kadaluarsa</h3>
+                    <p class="text-slate-400">Order yang tidak dibayar dalam waktu tertentu otomatis dibatalkan dan stok dikembalikan.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimoni Section -->
+    <section id="testimoni" class="py-20 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <div class="inline-flex items-center gap-2 px-4 py-2 bg-brand-500/10 border border-brand-500/20 rounded-full mb-6">
+                    <i class="fa-solid fa-heart text-brand-400"></i>
+                    <span class="text-brand-300 text-sm font-medium">Testimoni Pelanggan</span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">Apa Kata <span class="gradient-text">Mereka?</span></h2>
+                <p class="text-slate-400 text-lg max-w-2xl mx-auto">Penjual yang sudah merasakan manfaat Sales Bot Pro</p>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Testimonial 1 -->
+                <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 relative">
+                    <div class="absolute -top-4 left-6 w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-quote-left text-white"></i>
+                    </div>
+                    <div class="flex items-center gap-1 mb-4 mt-2">
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                    </div>
+                    <p class="text-slate-300 mb-6">"Sejak pakai Sales Bot Pro, saya bisa tidur nyenyak! Orderan produk digital saya diproses otomatis, customer happy karena dapat akun langsung setelah bayar."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-brand-400 to-brand-600 rounded-full flex items-center justify-center text-white font-bold">
+                            AR
+                        </div>
+                        <div>
+                            <div class="font-semibold text-white">Andi Raharjo</div>
+                            <div class="text-sm text-slate-500">Penjual Akun Premium</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 2 -->
+                <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 relative">
+                    <div class="absolute -top-4 left-6 w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-quote-left text-white"></i>
+                    </div>
+                    <div class="flex items-center gap-1 mb-4 mt-2">
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                    </div>
+                    <p class="text-slate-300 mb-6">"Dulu saya capek cek mutasi rekening terus. Sekarang semua otomatis! Midtrans terintegrasi sempurna, laporan transaksi juga rapi di dashboard."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-white font-bold">
+                            SF
+                        </div>
+                        <div>
+                            <div class="font-semibold text-white">Siti Fatimah</div>
+                            <div class="text-sm text-slate-500">Owner Fashion Store</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 3 -->
+                <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-6 relative">
+                    <div class="absolute -top-4 left-6 w-10 h-10 bg-brand-600 rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-quote-left text-white"></i>
+                    </div>
+                    <div class="flex items-center gap-1 mb-4 mt-2">
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                        <i class="fa-solid fa-star text-yellow-400"></i>
+                    </div>
+                    <p class="text-slate-300 mb-6">"AI Customer Service-nya luar biasa! Bisa jawab pertanyaan customer dengan natural. Fitur broadcast juga membantu promosi produk baru saya."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-white font-bold">
+                            BW
+                        </div>
+                        <div>
+                            <div class="font-semibold text-white">Budi Wijaya</div>
+                            <div class="text-sm text-slate-500">Dropshipper Elektronik</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="harga" class="py-20 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950 via-brand-950/20 to-slate-950"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-600/10 rounded-full blur-3xl"></div>
+        
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <div class="inline-flex items-center gap-2 px-4 py-2 bg-brand-500/10 border border-brand-500/20 rounded-full mb-6">
+                    <i class="fa-solid fa-tag text-brand-400"></i>
+                    <span class="text-brand-300 text-sm font-medium">Penawaran Terbaik</span>
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-bold mb-4">Investasi <span class="gradient-text">Sekali Seumur Hidup</span></h2>
+                <p class="text-slate-400 text-lg max-w-2xl mx-auto">Dapatkan full source code dan hak milik penuh. Tidak ada biaya bulanan!</p>
+            </div>
+            
+            <!-- Pricing Card -->
+            <div class="glow-card">
+                <div class="bg-slate-900 rounded-2xl p-8 sm:p-12 relative overflow-hidden">
+                    <!-- Badge -->
+                    <div class="absolute top-6 right-6">
+                        <div class="bg-gradient-to-r from-red-500 to-red-600 text-white text-xs font-bold px-4 py-2 rounded-full animate-pulse">
+                            DISKON 50%
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mb-8">
+                        <h3 class="text-2xl font-bold text-white mb-2">Paket Lengkap Sales Bot Pro</h3>
+                        <p class="text-slate-400">Full Source Code + Database + Tutorial</p>
+                    </div>
+                    
+                    <div class="text-center mb-8">
+                        <div class="flex items-center justify-center gap-4 mb-2">
+                            <span class="text-2xl text-slate-500 line-through">Rp 2.000.000</span>
+                        </div>
+                        <div class="flex items-baseline justify-center gap-2">
+                            <span class="text-5xl sm:text-6xl font-bold gradient-text">Rp 999.000</span>
+                        </div>
+                        <p class="text-slate-500 mt-2">Sekali bayar, miliki selamanya</p>
+                    </div>
+                    
+                    <!-- Features List -->
+                    <div class="grid sm:grid-cols-2 gap-4 mb-8">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-check-circle text-green-400"></i>
+                            <span class="text-slate-300">Full Source Code Node.js</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-check-circle text-green-400"></i>
+                            <span class="text-slate-300">Database MySQL</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-check-circle text-green-400"></i>
+                            <span class="text-slate-300">Video Tutorial Lengkap</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-check-circle text-green-400"></i>
+                            <span class="text-slate-300">Dokumentasi Instalasi</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-check-circle text-green-400"></i>
+                            <span class="text-slate-300">Free Update 1 Tahun</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-check-circle text-green-400"></i>
+                            <span class="text-slate-300">Support Teknis 30 Hari</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-check-circle text-green-400"></i>
+                            <span class="text-slate-300">Template WhatsApp Chat</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-check-circle text-green-400"></i>
+                            <span class="text-slate-300">Hak Jual Ulang (Reseller)</span>
+                        </div>
+                    </div>
+                    
+                    <!-- CTA Button -->
+                    <a href="https://wa.me/6289679359605?text=Halo%20Admin%2C%20saya%20ingin%20pesan%20Sales%20Bot%20Pro%20dengan%20harga%20promo%20Rp%20999.000" 
+                       target="_blank"
+                       class="block w-full py-5 bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-400 text-white text-xl font-bold rounded-xl transition-all hover:shadow-xl hover:shadow-brand-500/25 text-center">
+                        <i class="fa-brands fa-whatsapp mr-2"></i>
+                        Pesan Sekarang via WhatsApp
+                    </a>
+                    
+                    <p class="text-center text-slate-500 text-sm mt-4">
+                        <i class="fa-solid fa-shield-halved mr-1"></i>
+                        Garansi uang kembali 7 hari jika tidak berfungsi
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Trust Badges -->
+            <div class="grid grid-cols-3 gap-6 mt-12">
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-lock text-green-400"></i>
+                    </div>
+                    <div class="text-sm text-slate-400">Pembayaran Aman</div>
+                </div>
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-headset text-brand-400"></i>
+                    </div>
+                    <div class="text-sm text-slate-400">Support 24/7</div>
+                </div>
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fa-solid fa-rotate-left text-purple-400"></i>
+                    </div>
+                    <div class="text-sm text-slate-400">Garansi 7 Hari</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-20 relative">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">Pertanyaan <span class="gradient-text">Umum</span></h2>
+                <p class="text-slate-400">Hal yang sering ditanyakan tentang Sales Bot Pro</p>
+            </div>
+            
+            <div class="space-y-4">
+                <details class="group bg-slate-900/50 border border-slate-800 rounded-xl">
+                    <summary class="flex items-center justify-between p-5 cursor-pointer">
+                        <span class="font-semibold text-white">Apakah perlu VPS untuk menjalankan Sales Bot Pro?</span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="px-5 pb-5 text-slate-400">
+                        Tidak harus! Anda memang memerlukan server yang menyala 24/7, namun kabar baiknya, script Sales Bot Pro dirancang sangat ringan dan efisien. Selain menggunakan VPS (minimal RAM 1GB), sistem ini SANGAT MENDUKUNG untuk diinstal di STB (Set-Top Box) server lokal dengan OS Armbian maupun Mini PC.
+
+Ini adalah solusi paling cerdas, hemat biaya sewa bulanan, dan sangat hemat listrik untuk menjalankan bot kasir 24 jam nonstop langsung dari rumah Anda! Jika Anda pemula, jangan khawatir, kami juga menyediakan layanan bantu setup/instalasi dari nol di STB atau VPS Anda sampai sistem menyala sempurna.
+                    </div>
+                </details>
+                
+                <details class="group bg-slate-900/50 border border-slate-800 rounded-xl">
+                    <summary class="flex items-center justify-between p-5 cursor-pointer">
+                        <span class="font-semibold text-white">Apakah bisa untuk produk fisik juga?</span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="px-5 pb-5 text-slate-400">
+                        Tentu! Sales Bot Pro mendukung produk fisik dan digital. Untuk produk fisik, sistem akan mengirim invoice dan menunggu konfirmasi pembayaran. Anda tinggal input resi pengiriman saja.
+                    </div>
+                </details>
+                
+                <details class="group bg-slate-900/50 border border-slate-800 rounded-xl">
+                    <summary class="flex items-center justify-between p-5 cursor-pointer">
+                        <span class="font-semibold text-white">Apakah ada biaya bulanan?</span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="px-5 pb-5 text-slate-400">
+                        Tidak ada! Anda hanya membayar sekali untuk mendapatkan full source code. Biaya bulanan hanya untuk VPS (jika menggunakan) dan itu juga murah, mulai dari Rp 50.000/bulan.
+                    </div>
+                </details>
+                
+                <details class="group bg-slate-900/50 border border-slate-800 rounded-xl">
+                    <summary class="flex items-center justify-between p-5 cursor-pointer">
+                        <span class="font-semibold text-white">Apakah saya perlu skill coding?</span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 group-open:rotate-180 transition-transform"></i>
+                    </summary>
+                    <div class="px-5 pb-5 text-slate-400">
+                        Tidak perlu! Kami menyediakan video tutorial lengkap dan dokumentasi instalasi yang mudah diikuti. Jika mengalami kesulitan, tim support kami siap membantu.
+                    </div>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 relative">
+        <div class="absolute inset-0 bg-gradient-to-r from-brand-900/50 to-purple-900/50"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-brand-600/20 rounded-full blur-3xl"></div>
+        
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-3xl sm:text-4xl font-bold mb-6">Siap Mengubah Bisnis Anda?</h2>
+            <p class="text-xl text-slate-300 mb-8 max-w-2xl mx-auto">
+                Jangan biarkan orderan terlewat karena Anda sedang tidur atau sibuk. Biarkan Sales Bot Pro bekerja untuk Anda 24/7!
+            </p>
+            <a href="https://wa.me/6289679359605?text=Halo%20Admin%2C%20saya%20ingin%20pesan%20Sales%20Bot%20Pro" 
+               target="_blank"
+               class="inline-flex items-center gap-3 px-10 py-5 bg-brand-600 hover:bg-brand-500 text-white text-xl font-bold rounded-xl transition-all hover:shadow-xl hover:shadow-brand-500/25 hover:-translate-y-1">
+                <i class="fa-brands fa-whatsapp text-2xl"></i>
+                Pesan Sales Bot Pro Sekarang
+            </a>
+            <p class="text-slate-400 mt-4">Promo harga Rp 999.000 berlaku terbatas!</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-2">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center">
+                        <i class="fa-solid fa-robot text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold text-white">SalesBot<span class="text-brand-400">Pro</span></span>
+                </div>
+                
+                <div class="flex items-center gap-6">
+                    <a href="#fitur" class="text-slate-400 hover:text-white transition-colors text-sm">Fitur</a>
+                    <a href="#testimoni" class="text-slate-400 hover:text-white transition-colors text-sm">Testimoni</a>
+                    <a href="#harga" class="text-slate-400 hover:text-white transition-colors text-sm">Harga</a>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <a href="#" class="w-10 h-10 bg-slate-800 hover:bg-brand-600 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition-all">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-slate-800 hover:bg-brand-600 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition-all">
+                        <i class="fa-brands fa-youtube"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-slate-800 hover:bg-brand-600 rounded-lg flex items-center justify-center text-slate-400 hover:text-white transition-all">
+                        <i class="fa-brands fa-telegram"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="border-t border-slate-800 mt-8 pt-8 text-center">
+                <p class="text-slate-500 text-sm">
+                    &copy; 2026 Sales Bot Pro. All rights reserved. Auto-Pilot Digital Store System.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-lg');
+            } else {
+                navbar.classList.remove('shadow-lg');
+            }
+        });
+        
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Close mobile menu when clicking a link
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Add animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('opacity-100', 'translate-y-0');
+                    entry.target.classList.remove('opacity-0', 'translate-y-10');
+                }
+            });
+        }, observerOptions);
+        
+        // Observe elements for animation
+        document.querySelectorAll('section > div').forEach(el => {
+            el.classList.add('transition-all', 'duration-700', 'opacity-0', 'translate-y-10');
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
